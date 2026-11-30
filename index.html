@@ -964,13 +964,13 @@ function spotCardHTML(s,dayIdx){
     </div>
     <div class="spot-content">
       <div class="spot-name">${esc(s.name||'（未命名）')}</div>
+      ${s.url?`<div class="spot-map-row" style="margin-top:4px;margin-bottom:2px"><a class="spot-map-btn spot-url-btn" href="${esc(s.url)}" target="_blank" rel="noopener">🔗 網頁連結</a></div>`:''}
       ${s.note?`<div class="spot-note">${esc(s.note).replace(/\n/g,'<br>')}</div>`:''}
       ${s.phone&&/\d[\d\s]*\*\d+/.test(s.phone)?`<button class="spot-map-btn spot-mapcode-btn" data-mapcode="${esc(s.phone)}" title="複製 Mapcode">🗺️ Mapcode：${esc(s.phone)}</button>`:''}
       ${(s.addr||s.latlng)?`<div class="spot-map-row">
         ${s.latlng?`<button class="spot-map-btn spot-map-apple" data-latlng="${esc(s.latlng||'')}" data-name="${esc(s.name||'')}" title="Apple 地圖">🍎 Apple 地圖</button>`:''}
         <button class="spot-map-btn spot-map-google" data-name="${esc(s.name||'')}" data-addr="${esc(s.addr||'')}" data-latlng="${esc(s.latlng||'')}" title="Google 地圖">📍 Google 地圖</button>
       </div>`:''}
-      ${s.url?`<div class="spot-map-row"><a class="spot-map-btn spot-url-btn" href="${esc(s.url)}" target="_blank" rel="noopener">🔗 網頁連結</a></div>`:''}
     </div>
     <div class="spot-actions">
       <button class="spot-action-btn spot-copy-btn" data-sid="${esc(s.id)}" data-day="${dayIdx}" title="複製">⧉</button>
