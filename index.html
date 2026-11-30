@@ -226,6 +226,8 @@ textarea.inp{resize:none;line-height:1.5}
 .spot-map-google:active{background:#c2410c;color:#fff}
 .spot-mapcode-btn{background:#f0fdf4;color:#15803d}
 .spot-mapcode-btn:active{background:#15803d;color:#fff}
+.spot-url-btn{background:#f0f9ff;color:#0369a1;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:3px}
+.spot-url-btn:active{background:#0369a1;color:#fff}
 .spot-actions{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
 .spot-action-btn{width:22px;height:22px;border-radius:50%;background:transparent;border:none;
   cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;
@@ -968,6 +970,7 @@ function spotCardHTML(s,dayIdx){
         ${s.latlng?`<button class="spot-map-btn spot-map-apple" data-latlng="${esc(s.latlng||'')}" data-name="${esc(s.name||'')}" title="Apple 地圖">🍎 Apple 地圖</button>`:''}
         <button class="spot-map-btn spot-map-google" data-name="${esc(s.name||'')}" data-addr="${esc(s.addr||'')}" data-latlng="${esc(s.latlng||'')}" title="Google 地圖">📍 Google 地圖</button>
       </div>`:''}
+      ${s.url?`<div class="spot-map-row"><a class="spot-map-btn spot-url-btn" href="${esc(s.url)}" target="_blank" rel="noopener">🔗 網頁連結</a></div>`:''}
     </div>
     <div class="spot-actions">
       <button class="spot-action-btn spot-copy-btn" data-sid="${esc(s.id)}" data-day="${dayIdx}" title="複製">⧉</button>
@@ -1056,6 +1059,7 @@ function bindView(){
         if(e.target.classList.contains('spot-action-btn')||e.target.closest('.spot-action-btn')) return;
         if(e.target.closest('.spot-actions')) return;
         if(e.target.classList.contains('spot-map-btn')||e.target.closest('.spot-map-btn')||e.target.closest('.spot-map-row')) return;
+        if(e.target.classList.contains('spot-url-btn')||e.target.closest('.spot-url-btn')) return;
         if(e.target.classList.contains('drag-handle')) return;
         const dayIdx=parseInt(el.dataset.day);
         const sid=el.dataset.sid;
@@ -1340,6 +1344,8 @@ function spotSheetHTML(){
     <input class="inp" id="f-slatlng" placeholder="如：33.5970, 130.4490（Google Maps 右鍵可複製）" value="${esc(s.latlng||'')}"/></div>
   <div class="field"><label class="field-label">電話 / Mapcode（選填）</label>
     <input class="inp" id="f-sphone" type="text" placeholder="電話號碼 或 Mapcode（如 13256615*58）" value="${esc(s.phone||'')}"/></div>
+  <div class="field"><label class="field-label">網頁連結（選填）</label>
+    <input class="inp" id="f-surl" type="url" placeholder="https://…" value="${esc(s.url||'')}"/></div>
   <div class="field stay-until-field" id="stay-until-wrap" style="display:${selCat==='stay'?'block':'none'}">
     <div class="stay-range-row">
       <div class="stay-range-col">
@@ -1555,6 +1561,7 @@ function bindOverlay(){
     const addr=document.getElementById('f-saddr').value.trim();
     const latlng=document.getElementById('f-slatlng').value.trim();
     const phone=document.getElementById('f-sphone').value.trim();
+    const url=document.getElementById('f-surl').value.trim();
     const note=document.getElementById('f-snote').value.trim();
     // 入住～退房天數
     let stayDays=undefined;
@@ -1570,7 +1577,7 @@ function bindOverlay(){
     if(overlay==='spot-edit'){
       const targetDay=parseInt(document.getElementById('f-move-day')?.value??dayIdx);
       const spot=activePlan.days[dayIdx].spots.find(s=>s.id===overlayCtx.sid);
-      Object.assign(spot,{name,time,addr,latlng,phone,note,cat:selCat});
+      Object.assign(spot,{name,time,addr,latlng,phone,url,note,cat:selCat});
       if(stayDays) spot.stayDays=stayDays; else delete spot.stayDays;
       delete spot.stayUntilDay;
       spot.checkoutOnly=checkoutOnly;
@@ -1580,7 +1587,7 @@ function bindOverlay(){
         currentDay=targetDay;
       }
     } else {
-      const newSpot={id:uid(),name,time,addr,latlng,phone,note,cat:selCat};
+      const newSpot={id:uid(),name,time,addr,latlng,phone,url,note,cat:selCat};
       if(stayDays) newSpot.stayDays=stayDays;
       if(checkoutOnly) newSpot.checkoutOnly=true;
       activePlan.days[dayIdx].spots.push(newSpot);
