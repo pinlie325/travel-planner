@@ -182,21 +182,23 @@ textarea.inp{resize:none;line-height:1.5}
 .day-num{font-size:15px;font-weight:800;color:var(--accent);letter-spacing:.5px}
 .day-date-str{font-size:13px;color:var(--ink3);font-weight:600}
 
-/* drag handle */
-.drag-handle{
-  cursor:grab;color:var(--sub);font-size:14px;line-height:1;opacity:0.35;
-  user-select:none;touch-action:none;
-  position:absolute;left:6px;top:50%;transform:translateY(-50%);
-  writing-mode:vertical-rl;letter-spacing:2px;
-}
+/* drag handle 欄（含上下移按鈕） */
+.drag-col{position:absolute;left:2px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:6px;line-height:1}
+.spot-up-btn,.spot-dn-btn{width:14px;height:12px;border:none;background:transparent;
+  cursor:pointer;font-size:8px;color:var(--ink3);opacity:0.4;padding:0;
+  display:flex;align-items:center;justify-content:center;line-height:1}
+.spot-up-btn:active,.spot-dn-btn:active{opacity:1;color:var(--accent)}
+.drag-handle{cursor:grab;color:var(--sub);font-size:12px;line-height:1;opacity:0.35;
+  user-select:none;touch-action:none;}
 .drag-handle:active{cursor:grabbing;opacity:0.7}
 .spot-card.drag-over{border:2px dashed var(--accent,#6c63ff);background:rgba(108,99,255,.07)}
 .spot-card.dragging{opacity:.35;cursor:grabbing}
 /* spot card */
 .spot-card{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
-  padding:12px 16px 12px 24px;margin-bottom:8px;box-shadow:var(--sh-sm);
-  display:flex;gap:12px;align-items:flex-start;cursor:pointer;
+  padding:12px 10px 12px 24px;margin-bottom:8px;box-shadow:var(--sh-sm);
+  display:flex;gap:10px;align-items:flex-start;cursor:pointer;
   transition:box-shadow .15s,opacity .15s;position:relative;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 }
@@ -208,7 +210,7 @@ textarea.inp{resize:none;line-height:1.5}
 .spot-tag{font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap}
 .spot-time{font-size:14px;color:var(--ink);font-weight:700;letter-spacing:0.5px;white-space:nowrap}
 /* 右欄：標題＋內容 */
-.spot-content{flex:1;min-width:0;padding-right:20px}
+.spot-content{flex:1;min-width:0}
 .spot-name{font-size:15px;font-weight:700;margin-bottom:3px}
 .spot-meta{display:none}
 .spot-note{font-size:14px;color:var(--ink2);margin-top:5px;line-height:1.5}
@@ -224,7 +226,12 @@ textarea.inp{resize:none;line-height:1.5}
 .spot-map-google:active{background:#c2410c;color:#fff}
 .spot-mapcode-btn{background:#f0fdf4;color:#15803d}
 .spot-mapcode-btn:active{background:#15803d;color:#fff}
-.spot-del-btn{position:absolute;top:6px;right:6px;width:24px;height:24px;
+.spot-actions{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
+.spot-action-btn{width:22px;height:22px;border-radius:50%;background:transparent;border:none;
+  cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;
+  color:var(--ink3);transition:background .15s,color .15s;padding:0}
+.spot-action-btn:active{background:var(--accent-light);color:var(--accent)}
+.spot-del-btn{width:22px;height:22px;
   border-radius:50%;background:transparent;border:none;
   display:flex;align-items:center;justify-content:center;
   font-size:12px;color:var(--ink3);cursor:pointer;padding:0}
@@ -943,7 +950,11 @@ function overviewHTML(){
 function spotCardHTML(s,dayIdx){
   const cat=catOf(s.cat);
   return `<div class="spot-card" draggable="true" data-sid="${esc(s.id)}" data-day="${dayIdx}">
-    <div class="drag-handle" title="拖曳排序">⠿</div>
+    <div class="drag-col">
+      <button class="spot-up-btn" data-sid="${esc(s.id)}" data-day="${dayIdx}" title="上移">▲</button>
+      <div class="drag-handle" title="拖曳排序">⠿</div>
+      <button class="spot-dn-btn" data-sid="${esc(s.id)}" data-day="${dayIdx}" title="下移">▼</button>
+    </div>
     <div class="spot-left">
       <div class="spot-icon" style="background:${cat.bg}">${cat.icon}</div>
       <span class="spot-tag" style="background:${cat.bg};color:${cat.color}">${cat.label}</span>
@@ -958,7 +969,10 @@ function spotCardHTML(s,dayIdx){
         <button class="spot-map-btn spot-map-google" data-name="${esc(s.name||'')}" data-addr="${esc(s.addr||'')}" data-latlng="${esc(s.latlng||'')}" title="Google 地圖">📍 Google 地圖</button>
       </div>`:''}
     </div>
-    <button class="spot-del-btn" data-sid="${esc(s.id)}" data-day="${dayIdx}" title="長按刪除">✕</button>
+    <div class="spot-actions">
+      <button class="spot-action-btn spot-copy-btn" data-sid="${esc(s.id)}" data-day="${dayIdx}" title="複製">⧉</button>
+      <button class="spot-del-btn" data-sid="${esc(s.id)}" data-day="${dayIdx}" title="長按刪除">✕</button>
+    </div>
   </div>`;
 }
 
@@ -1039,6 +1053,8 @@ function bindView(){
     document.querySelectorAll('.spot-card').forEach(el=>{
       el.onclick=e=>{
         if(e.target.classList.contains('spot-del-btn')||e.target.closest('.spot-del-btn')) return;
+        if(e.target.classList.contains('spot-action-btn')||e.target.closest('.spot-action-btn')) return;
+        if(e.target.closest('.spot-actions')) return;
         if(e.target.classList.contains('spot-map-btn')||e.target.closest('.spot-map-btn')||e.target.closest('.spot-map-row')) return;
         if(e.target.classList.contains('drag-handle')) return;
         const dayIdx=parseInt(el.dataset.day);
@@ -1094,6 +1110,35 @@ function bindView(){
         if(!confirm('刪除此景點？')) return;
         activePlan.days[dayIdx].spots=activePlan.days[dayIdx].spots.filter(s=>s.id!==sid);
         toast('已刪除'); render(); apiSave(activePlan);
+      });
+    });
+    /* ── 上移／下移 ── */
+    document.querySelectorAll('.spot-up-btn,.spot-dn-btn').forEach(btn=>{
+      btn.addEventListener('click',e=>{
+        e.stopPropagation();
+        const dayIdx=parseInt(btn.dataset.day);
+        const sid=btn.dataset.sid;
+        const spots=activePlan.days[dayIdx].spots;
+        const idx=spots.findIndex(s=>s.id===sid);
+        const isUp=btn.classList.contains('spot-up-btn');
+        const swapIdx=isUp?idx-1:idx+1;
+        if(swapIdx<0||swapIdx>=spots.length) return;
+        [spots[idx],spots[swapIdx]]=[spots[swapIdx],spots[idx]];
+        render(); apiSave(activePlan);
+      });
+    });
+    /* ── 複製景點 ── */
+    document.querySelectorAll('.spot-copy-btn').forEach(btn=>{
+      btn.addEventListener('click',e=>{
+        e.stopPropagation();
+        const dayIdx=parseInt(btn.dataset.day);
+        const sid=btn.dataset.sid;
+        const spots=activePlan.days[dayIdx].spots;
+        const idx=spots.findIndex(s=>s.id===sid);
+        if(idx<0) return;
+        const copy={...spots[idx], id:uid()};
+        spots.splice(idx+1,0,copy);
+        toast('已複製'); render(); apiSave(activePlan);
       });
     });
     /* ── drag-and-drop reorder (desktop) ── */
