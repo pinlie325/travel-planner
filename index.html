@@ -1247,6 +1247,26 @@ function bindView(){
 }
 
 /* ═══════════════ OVERLAY ═══════════════ */
+/* 判斷 spot 表單是否有變動（防止誤關） */
+function spotFormDirty(){
+  if(overlay!=='spot-add'&&overlay!=='spot-edit') return false;
+  const s=overlayCtx.spot||{};
+  const name=(document.getElementById('f-sname')||{}).value||'';
+  const note=(document.getElementById('f-snote')||{}).value||'';
+  const time=(document.getElementById('f-time')||{}).value||'';
+  const origName=s.name||'';
+  const origNote=s.note||'';
+  const origTime=s.time||'';
+  if(overlay==='spot-add') return name!==''||note!==''||time!=='';
+  return name!==origName||note!==origNote||time!==origTime;
+}
+function safeCloseOverlay(){
+  if(spotFormDirty()){
+    if(!confirm('有未儲存的變更，確定要離開嗎？')) return;
+  }
+  closeOverlay();
+}
+
 function showOverlay(){
   let html='';
   if(overlay==='create') html=createSheetHTML();
@@ -1259,7 +1279,7 @@ function showOverlay(){
   wrap.className='overlay'; wrap.id='overlay';
   wrap.innerHTML=`<div class="sheet">${html}</div>`;
   document.body.appendChild(wrap);
-  wrap.onclick=e=>{ if(e.target===wrap) closeOverlay(); };
+  wrap.onclick=e=>{ if(e.target===wrap) safeCloseOverlay(); };
   bindOverlay();
 }
 
@@ -1361,7 +1381,7 @@ function spotSheetHTML(){
 }
 
 function bindOverlay(){
-  document.getElementById('cancel-sheet')?.addEventListener('click',closeOverlay);
+  document.getElementById('cancel-sheet')?.addEventListener('click',safeCloseOverlay);
   // admin pin
   document.getElementById('do-admin-login')?.addEventListener('click',async()=>{
     const pin=document.getElementById('f-pin').value.trim();
