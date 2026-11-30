@@ -430,11 +430,11 @@ const CATS=[
   {id:'stay',   label:'住宿',   icon:'🏨', bg:'#eff6ff', color:'#1d4ed8'},
   {id:'food',   label:'餐飲',   icon:'🍜', bg:'#fff7ed', color:'#c2410c'},
   {id:'sight',  label:'景點',   icon:'🎯', bg:'#f5f3ff', color:'#7c3aed'},
+  {id:'other',  label:'活動',   icon:'🎉', bg:'#fff1f2', color:'#be123c'},
   {id:'ticket', label:'票券預約',icon:'🎫', bg:'#fdf4ff', color:'#a21caf'},
   {id:'shop',   label:'購物',   icon:'🛍️', bg:'#fefce8', color:'#a16207'},
   {id:'free',   label:'自由時間',icon:'🏖️', bg:'#ecfdf5', color:'#059669'},
   {id:'park',   label:'停車',   icon:'🅿️', bg:'#f0f9ff', color:'#0369a1'},
-  {id:'other',  label:'其他',   icon:'💡', bg:'#f8fafc', color:'#475569'},
 ];
 const catOf=id=>CATS.find(c=>c.id===id)||CATS[5];
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -951,7 +951,7 @@ function spotCardHTML(s,dayIdx){
     </div>
     <div class="spot-content">
       <div class="spot-name">${esc(s.name||'（未命名）')}</div>
-      ${s.note?`<div class="spot-note">${esc(s.note)}</div>`:''}
+      ${s.note?`<div class="spot-note">${esc(s.note).replace(/\n/g,'<br>')}</div>`:''}
       ${s.phone&&/\d[\d\s]*\*\d+/.test(s.phone)?`<button class="spot-map-btn spot-mapcode-btn" data-mapcode="${esc(s.phone)}" title="複製 Mapcode">🗺️ Mapcode：${esc(s.phone)}</button>`:''}
       ${(s.addr||s.latlng)?`<div class="spot-map-row">
         ${s.latlng?`<button class="spot-map-btn spot-map-apple" data-latlng="${esc(s.latlng||'')}" data-name="${esc(s.name||'')}" title="Apple 地圖">🍎 Apple 地圖</button>`:''}
@@ -1305,7 +1305,7 @@ function spotSheetHTML(){
     <label class="checkout-only-label"><input type="checkbox" id="f-checkout-only" ${s.checkoutOnly?' checked':''}> 僅退房提醒（不列入當日重要資訊）</label>
   </div>
   <div class="field" style="margin-top:16px;margin-bottom:16px"><label class="field-label">備註（選填）</label>
-    <textarea class="inp" id="f-snote" rows="5" placeholder="預約資訊、班機號碼…">${esc(s.note||'')}</textarea></div>
+    <textarea class="inp" id="f-snote" rows="8" placeholder="預約資訊、班機號碼…">${esc(s.note||'')}</textarea></div>
   ${editing?`<div class="field"><label class="field-label">移到第幾天</label>
     <select class="inp sel" id="f-move-day">
       ${activePlan.days.map((_,i)=>`<option value="${i}"${overlayCtx.dayIdx===i?' selected':''}>DAY ${i+1}${(()=>{const dd=dayDate(activePlan.startDate,i);return dd?' · '+dd.replace(/（.*）/,''):''})()}</option>`).join('')}
